@@ -1,11 +1,27 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { KERALA_COLLEGES } from '../constants/colleges';
-import { ITEM_CATEGORIES, ITEM_CONDITIONS } from '../constants/categories';
 import { validateListing } from '../utils/validators';
-import { addProductAPI } from '../services/apiService';
+import { addProductAPI, getAllCollegesAPI } from '../services/apiService';
 import { showSuccessAlert, showErrorAlert, showToast, showLoginRequiredAlert } from '../utils/alerts';
 import { FaPlus, FaWhatsapp, FaExclamationCircle, FaCloudUploadAlt, FaTimes } from 'react-icons/fa';
+
+const ITEM_CATEGORIES = [
+  { id: 'books', label: 'KTU Textbooks & Notes' },
+  { id: 'drawing-tools', label: 'Mini Drafter & Drawing Boards' },
+  { id: 'lab-uniform', label: 'Lab Aprons & Uniforms' },
+  { id: 'calculators', label: 'Scientific Calculators (fx-991EX/CW)' },
+  { id: 'electronics', label: 'Arduino, Sensors & Gadgets' },
+  { id: 'hostel', label: 'Hostel & Room Essentials (Kettle, Fan, Lamp)' },
+  { id: 'bicycles', label: 'Bicycles & Helmets' },
+  { id: 'free-giveaway', label: 'Free / Giveaway' }
+];
+
+const ITEM_CONDITIONS = [
+  'Like New / Barely Used',
+  'Gently Used',
+  'Used (Good Condition)',
+  'Fair Condition'
+];
 
 export default function AddProduct() {
   const navigate = useNavigate();
@@ -13,9 +29,10 @@ export default function AddProduct() {
   const [errors, setErrors] = useState({});
   const [imagePreview, setImagePreview] = useState(null);
   const [uploadMode, setUploadMode] = useState('file'); // 'file' or 'url'
+  const [colleges, setColleges] = useState([]);
 
   const [formData, setFormData] = useState(() => {
-    let saved = {};
+    let saved;
     try {
       saved = JSON.parse(localStorage.getItem('currentUser') || '{}') || {};
     } catch {
@@ -39,12 +56,24 @@ export default function AddProduct() {
     };
   });
 
-  // Check login on mount
+  // Check login on mount & fetch colleges
   useEffect(() => {
     const token = sessionStorage.getItem('token') || localStorage.getItem('token');
     if (!token) {
       showLoginRequiredAlert(navigate);
     }
+
+    const fetchColleges = async () => {
+      try {
+        const res = await getAllCollegesAPI();
+        if (res?.data) {
+          setColleges(res.data);
+        }
+      } catch (err) {
+        console.error('Failed to load colleges:', err);
+      }
+    };
+    fetchColleges();
   }, [navigate]);
 
   const handleChange = (e) => {
@@ -56,7 +85,7 @@ export default function AddProduct() {
   };
 
   const handleCollegeChange = (e) => {
-    const selected = KERALA_COLLEGES.find(c => c.id === e.target.value);
+    const selected = colleges.find(c => c.id === e.target.value);
     setFormData(prev => ({
       ...prev,
       collegeId: e.target.value,
@@ -416,7 +445,7 @@ export default function AddProduct() {
                   onChange={handleCollegeChange}
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-semibold text-slate-800 outline-none focus:border-sky-500"
                 >
-                  {KERALA_COLLEGES.filter(c => c.id !== 'all').map(c => (
+                  {colleges.map(c => (
                     <option key={c.id} value={c.id}>📍 {c.name}</option>
                   ))}
                 </select>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { 
   FaWhatsapp, 
   FaEnvelope, 
@@ -16,11 +16,13 @@ import {
 import { getProductByIdAPI, getAllProductsAPI } from '../services/apiService';
 import { getWhatsAppLink, getMailtoLink } from '../utils/contactSeller';
 import { formatCurrency } from '../utils/formatCurrency';
-import { showToast } from '../utils/alerts';
+import { formatPostedDateTime } from '../utils/formatDate';
+import { showToast, showLoginRequiredAlert } from '../utils/alerts';
 import ProductCard from '../components/cards/ProductCard';
 
 export default function ProductDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
@@ -121,7 +123,7 @@ export default function ProductDetails() {
         </p>
         <Link
           to="/products"
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-sky-500/20 hover:from-sky-600 hover:to-blue-700 transition"
+          className="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-sky-500 to-blue-600 px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-sky-500/20 hover:from-sky-600 hover:to-blue-700 transition"
         >
           <FaArrowLeft />
           <span>Browse All Available Campus Items</span>
@@ -255,7 +257,7 @@ export default function ProductDetails() {
               </span>
               <span className="text-slate-400 flex items-center gap-1 text-[11px]">
                 <FaClock className="text-[10px]" />
-                <span>Posted {product.postedTime || 'recently'}</span>
+                <span>Posted {formatPostedDateTime(product.createdAt, product.postedTime || 'recently')}</span>
               </span>
             </div>
 
@@ -295,23 +297,38 @@ export default function ProductDetails() {
 
             {/* Primary Action: Direct WhatsApp Connect */}
             <div className="pt-2 space-y-3">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2.5 w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 px-4 text-sm shadow-md shadow-emerald-500/20 hover:shadow-lg transition duration-200"
-              >
-                <FaWhatsapp className="text-xl" />
-                <span>Chat with {product.sellerName} on WhatsApp</span>
-              </a>
+              {(() => {
+                const isLoggedIn = Boolean(sessionStorage.getItem('token') || localStorage.getItem('token'));
+                const handleRequireLogin = (e) => {
+                  if (!isLoggedIn) {
+                    e.preventDefault();
+                    showLoginRequiredAlert(navigate, `/products/${id}`, 'buy items or contact sellers');
+                  }
+                };
+                return (
+                  <>
+                    <a
+                      href={isLoggedIn ? whatsappUrl : '#'}
+                      target={isLoggedIn ? '_blank' : undefined}
+                      rel={isLoggedIn ? 'noopener noreferrer' : undefined}
+                      onClick={handleRequireLogin}
+                      className="flex items-center justify-center gap-2.5 w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 px-4 text-sm shadow-md shadow-emerald-500/20 hover:shadow-lg transition duration-200 cursor-pointer"
+                    >
+                      <FaWhatsapp className="text-xl" />
+                      <span>Chat with {product.sellerName} on WhatsApp</span>
+                    </a>
 
-              <a
-                href={emailUrl}
-                className="flex items-center justify-center gap-2 w-full rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-700 text-slate-700 font-bold py-3 px-4 text-xs transition"
-              >
-                <FaEnvelope className="text-slate-500 text-sm" />
-                <span>Send Email Inquiry</span>
-              </a>
+                    <a
+                      href={isLoggedIn ? emailUrl : '#'}
+                      onClick={handleRequireLogin}
+                      className="flex items-center justify-center gap-2 w-full rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-700 text-slate-700 font-bold py-3 px-4 text-xs transition cursor-pointer"
+                    >
+                      <FaEnvelope className="text-slate-500 text-sm" />
+                      <span>Send Email Inquiry</span>
+                    </a>
+                  </>
+                );
+              })()}
             </div>
 
             <p className="text-[11px] text-center text-slate-400">
@@ -340,7 +357,9 @@ export default function ProductDetails() {
                   {product.college}
                 </p>
                 <p className="text-[11px] font-mono text-slate-400 mt-0.5">
-                  📞 +91 {product.sellerPhone}
+                  {sessionStorage.getItem('token') || localStorage.getItem('token')
+                    ? `📞 +91 ${product.sellerPhone}`
+                    : '🔒 Sign in to view phone number'}
                 </p>
               </div>
             </div>

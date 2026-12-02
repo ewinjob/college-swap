@@ -77,6 +77,16 @@ export const updateProfileAPI = async (reqBody) => {
   return await axiosService.put('/api/profile', reqBody);
 };
 
+// Get all colleges from database (Public)
+export const getAllCollegesAPI = async () => {
+  return await axiosService.get('/api/colleges');
+};
+
+// Add a new college to database (Public - used during student registration)
+export const addCollegeAPI = async (reqBody) => {
+  return await axiosService.post('/api/colleges', reqBody);
+};
+
 // Get all students (Admin portal)
 export const getAllUsersAPI = async () => {
   return await axiosService.get('/api/users');

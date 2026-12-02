@@ -1,10 +1,20 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/cards/ProductCard';
-import { KERALA_COLLEGES } from '../constants/colleges';
-import { ITEM_CATEGORIES } from '../constants/categories';
-import { getAllProductsAPI } from '../services/apiService';
+import { getAllProductsAPI, getAllCollegesAPI } from '../services/apiService';
 import { FaSearch, FaRedo } from 'react-icons/fa';
+
+const ITEM_CATEGORIES = [
+  { id: 'all', label: 'All Items' },
+  { id: 'books', label: 'KTU Textbooks & Notes' },
+  { id: 'drawing-tools', label: 'Mini Drafter & Drawing Boards' },
+  { id: 'lab-uniform', label: 'Lab Aprons & Uniforms' },
+  { id: 'calculators', label: 'Scientific Calculators (fx-991EX/CW)' },
+  { id: 'electronics', label: 'Arduino, Sensors & Gadgets' },
+  { id: 'hostel', label: 'Hostel & Room Essentials (Kettle, Fan, Lamp)' },
+  { id: 'bicycles', label: 'Bicycles & Helmets' },
+  { id: 'free-giveaway', label: 'Free / Giveaway' }
+];
 
 export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -14,6 +24,7 @@ export default function Products() {
 
   const [filterType, setFilterType] = useState('all'); // all, sell, swap, free
   const [products, setProducts] = useState([]);
+  const [colleges, setColleges] = useState([{ id: 'all', name: 'All Campuses (Kerala)' }]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -27,15 +38,21 @@ export default function Products() {
     setSearchParams(next, { replace: true });
   };
 
-  // Fetch all products from MongoDB via Express API
+  // Fetch all products & colleges from MongoDB via Express API
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchData = async () => {
       setLoading(true);
       setError('');
       try {
-        const res = await getAllProductsAPI();
-        if (res && res.data) {
-          setProducts(res.data);
+        const [prodRes, colRes] = await Promise.all([
+          getAllProductsAPI(),
+          getAllCollegesAPI()
+        ]);
+        if (prodRes && prodRes.data) {
+          setProducts(prodRes.data);
+        }
+        if (colRes && colRes.data) {
+          setColleges([{ id: 'all', name: 'All Campuses (Kerala)' }, ...colRes.data]);
         }
       } catch (err) {
         console.error('Error fetching products:', err);
@@ -44,7 +61,7 @@ export default function Products() {
         setLoading(false);
       }
     };
-    fetchProducts();
+    fetchData();
   }, []);
 
   // Filter live products from MongoDB
@@ -117,7 +134,7 @@ export default function Products() {
             onChange={(e) => updateParam('college', e.target.value, 'all')}
             className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2 text-xs font-semibold text-slate-800 outline-none focus:border-sky-500"
           >
-            {KERALA_COLLEGES.map(c => (
+            {colleges.map(c => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>

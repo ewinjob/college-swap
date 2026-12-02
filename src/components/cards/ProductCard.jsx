@@ -1,9 +1,12 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FaWhatsapp, FaMapMarkerAlt, FaExchangeAlt } from 'react-icons/fa';
 import { getWhatsAppLink } from '../../utils/contactSeller';
 import { formatCurrency } from '../../utils/formatCurrency';
+import { formatPostedDateTime } from '../../utils/formatDate';
+import { showLoginRequiredAlert } from '../../utils/alerts';
 
 export default function ProductCard({ product }) {
+  const navigate = useNavigate();
   const {
     title = '',
     price = 0,
@@ -16,11 +19,21 @@ export default function ProductCard({ product }) {
     sellerName = '',
     sellerPhone = '',
     postedTime = '',
+    createdAt = '',
     status = 'Active'
   } = product || {};
 
   const productId = product?._id || product?.id || '1';
+  const isLoggedIn = Boolean(sessionStorage.getItem('token') || localStorage.getItem('token'));
   const whatsappUrl = getWhatsAppLink(sellerPhone, title, college);
+
+  const handleConnectClick = (e) => {
+    e.stopPropagation();
+    if (!isLoggedIn) {
+      e.preventDefault();
+      showLoginRequiredAlert(navigate, `/products/${productId}`, 'buy items or contact sellers');
+    }
+  };
 
   return (
     <div className="group relative flex flex-col rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-xl hover:shadow-sky-500/10 overflow-hidden">
@@ -71,7 +84,9 @@ export default function ProductCard({ product }) {
           <span className="font-bold uppercase tracking-wider text-sky-600 text-[10px]">
             {category}
           </span>
-          <span className="text-[11px] text-slate-400">{postedTime}</span>
+          <span className="text-[11px] text-slate-400">
+            {formatPostedDateTime(createdAt, postedTime || 'Recently')}
+          </span>
         </div>
 
         {/* Title */}
@@ -93,19 +108,19 @@ export default function ProductCard({ product }) {
             <div className="h-7 w-7 rounded-full bg-sky-100 text-sky-800 font-bold text-xs flex items-center justify-center">
               {sellerName ? sellerName.charAt(0) : 'S'}
             </div>
-            <span className="text-xs font-medium text-slate-700 truncate max-w-[90px]">
+            <span className="text-xs font-medium text-slate-700 truncate max-w-90px">
               {sellerName}
             </span>
           </div>
 
           {/* Quick WhatsApp Connect */}
           <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            title="Chat directly on WhatsApp"
-            className="flex items-center gap-1.5 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white px-3 py-1.5 text-xs font-bold border border-emerald-200 hover:border-emerald-600 shadow-xs transition duration-200"
+            href={isLoggedIn ? whatsappUrl : '#'}
+            target={isLoggedIn ? '_blank' : undefined}
+            rel={isLoggedIn ? 'noopener noreferrer' : undefined}
+            onClick={handleConnectClick}
+            title={isLoggedIn ? 'Chat directly on WhatsApp' : 'Sign in to contact seller'}
+            className="flex items-center gap-1.5 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white px-3 py-1.5 text-xs font-bold border border-emerald-200 hover:border-emerald-600 shadow-xs transition duration-200 cursor-pointer"
           >
             <FaWhatsapp className="text-sm text-emerald-500 group-hover:text-white" />
             <span>WhatsApp</span>

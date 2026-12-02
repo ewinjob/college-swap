@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
 import axios from 'axios';
@@ -6,9 +6,8 @@ import {
   FaGraduationCap, FaCheckCircle, FaLock, FaEnvelope,
   FaUser, FaPhone, FaExclamationCircle
 } from 'react-icons/fa';
-import { KERALA_COLLEGES } from '../constants/colleges';
 import { validateEmail, validatePassword, validatePhone } from '../utils/validators';
-import { registerAPI, loginAPI, googleLoginAPI } from '../services/apiService';
+import { registerAPI, loginAPI, googleLoginAPI, getAllCollegesAPI, addCollegeAPI } from '../services/apiService';
 import { showSuccessAlert, showErrorAlert, showToast } from '../utils/alerts';
 
 // ─── Helper: save auth session after successful DB response ─────────────────
@@ -26,7 +25,23 @@ export default function Auth() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errors, setErrors]             = useState({});
   const [serverMsg, setServerMsg]       = useState('');
+  const [colleges, setColleges]         = useState([]);
+  const [customCollegeName, setCustomCollegeName] = useState('');
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchColleges = async () => {
+      try {
+        const res = await getAllCollegesAPI();
+        if (res?.data) {
+          setColleges(res.data);
+        }
+      } catch (err) {
+        console.error('Failed to load colleges:', err);
+      }
+    };
+    fetchColleges();
+  }, []);
 
   const [formData, setFormData] = useState({
     name:      '',
@@ -45,12 +60,23 @@ export default function Auth() {
   };
 
   const handleCollegeChange = (e) => {
-    const selected = KERALA_COLLEGES.find(c => c.id === e.target.value);
-    setFormData(prev => ({
-      ...prev,
-      collegeId: e.target.value,
-      college:   selected ? selected.name : ''
-    }));
+    const val = e.target.value;
+    if (val === '__other__') {
+      setFormData(prev => ({
+        ...prev,
+        collegeId: '__other__',
+        college:   ''
+      }));
+    } else {
+      const selected = colleges.find(c => c.id === val);
+      setFormData(prev => ({
+        ...prev,
+        collegeId: val,
+        college:   selected ? selected.name : ''
+      }));
+      setCustomCollegeName('');
+    }
+    if (errors.college) setErrors(prev => ({ ...prev, college: '' }));
   };
 
   // ── Client-side validation ────────────────────────────────────────────────
@@ -69,7 +95,13 @@ export default function Auth() {
       const phoneErr = validatePhone(formData.phone);
       if (phoneErr) errs.phone = phoneErr;
 
-      if (!formData.college) errs.college = 'Please select your Kerala college.';
+      if (formData.collegeId === '__other__') {
+        if (!customCollegeName.trim() || customCollegeName.trim().length < 3) {
+          errs.college = 'Please enter your college name (at least 3 characters).';
+        }
+      } else if (!formData.college) {
+        errs.college = 'Please select your Kerala college.';
+      }
     }
     return errs;
   };
@@ -103,12 +135,26 @@ export default function Auth() {
 
       } else {
         // ── REGISTER ─────────────────────────────────────────────────────
+        let collegeName = formData.college;
+        let collegeId = formData.collegeId;
+
+        if (formData.collegeId === '__other__') {
+          const collegeRes = await addCollegeAPI({ name: customCollegeName.trim() });
+          if (collegeRes?.data) {
+            collegeName = collegeRes.data.name;
+            collegeId = collegeRes.data.id;
+            setColleges(prev =>
+              prev.some(c => c.id === collegeId) ? prev : [...prev, collegeRes.data]
+            );
+          }
+        }
+
         const res = await registerAPI({
           name:      formData.name.trim(),
           email:     formData.email,
           password:  formData.password,
-          college:   formData.college,
-          collegeId: formData.collegeId,
+          college:   collegeName,
+          collegeId: collegeId,
           phone:     formData.phone
         });
 
@@ -382,12 +428,41 @@ export default function Auth() {
                   name="collegeId"
                   value={formData.collegeId}
                   onChange={handleCollegeChange}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs font-semibold text-slate-800 outline-none focus:border-sky-500"
+                  className={`w-full rounded-xl border p-2.5 text-xs font-semibold text-slate-800 outline-none ${
+                    errors.college
+                      ? 'border-red-400 bg-red-50/30'
+                      : 'border-slate-200 bg-slate-50 focus:border-sky-500'
+                  }`}
                 >
-                  {KERALA_COLLEGES.filter(c => c.id !== 'all').map(c => (
+                  <option value="">Select your college</option>
+                  {colleges.map(c => (
                     <option key={c.id} value={c.id}>📍 {c.name}</option>
                   ))}
+                  <option value="__other__">➕ Other (My college is not listed)</option>
                 </select>
+
+                {formData.collegeId === '__other__' && (
+                  <input
+                    type="text"
+                    value={customCollegeName}
+                    onChange={(e) => {
+                      setCustomCollegeName(e.target.value);
+                      if (errors.college) setErrors(prev => ({ ...prev, college: '' }));
+                    }}
+                    placeholder="Enter your full college name"
+                    className={`mt-2 w-full rounded-xl border py-2.5 px-3 text-xs font-semibold text-slate-800 outline-none transition ${
+                      errors.college
+                        ? 'border-red-400 bg-red-50/30'
+                        : 'border-slate-200 bg-slate-50 focus:border-sky-500 focus:bg-white'
+                    }`}
+                  />
+                )}
+
+                {errors.college && (
+                  <p className="text-red-500 text-[11px] font-semibold mt-1 flex items-center gap-1">
+                    <FaExclamationCircle /> {errors.college}
+                  </p>
+                )}
               </div>
             </>
           )}

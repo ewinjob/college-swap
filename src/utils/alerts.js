@@ -101,13 +101,17 @@ export const showConfirmAlert = async ({
  * 🔒 Specialized Login Required Alert
  * Used when a visitor attempts to post a product or access student-only features.
  */
-export const showLoginRequiredAlert = async (navigate) => {
+export const showLoginRequiredAlert = async (
+  navigate,
+  redirectPath = '/add-product',
+  actionText = 'post and swap items'
+) => {
   const result = await collegeSwapSwal.fire({
     icon: 'info',
     title: 'Student Login Required 🎓',
     html: `
       <p class="text-xs text-slate-600 mb-2">
-        You need to sign in with your Kerala college account or Google to post and swap items.
+        You need to sign in with your Kerala college account or Google to ${actionText}.
       </p>
       <div class="mt-3 inline-flex items-center gap-2 rounded-xl bg-sky-50 border border-sky-100 px-3 py-2 text-xs font-semibold text-sky-800">
         <span>🛡️ Keeps Kerala campus deals authentic & verified</span>
@@ -120,7 +124,7 @@ export const showLoginRequiredAlert = async (navigate) => {
   });
 
   if (result.isConfirmed && typeof navigate === 'function') {
-    navigate('/auth?redirect=/add-product');
+    navigate(`/auth?redirect=${encodeURIComponent(redirectPath)}`);
     return true;
   }
   return false;

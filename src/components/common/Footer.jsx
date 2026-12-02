@@ -1,8 +1,25 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FaGraduationCap, FaWhatsapp, FaInstagram, FaHeart, FaShieldAlt, FaLock } from 'react-icons/fa';
-import { KERALA_COLLEGES } from '../../constants/colleges';
+import { getAllCollegesAPI } from '../../services/apiService';
 
 export default function Footer() {
+  const [colleges, setColleges] = useState([]);
+
+  useEffect(() => {
+    const fetchColleges = async () => {
+      try {
+        const res = await getAllCollegesAPI();
+        if (res?.data) {
+          setColleges(res.data);
+        }
+      } catch (err) {
+        console.error('Failed to load colleges:', err);
+      }
+    };
+    fetchColleges();
+  }, []);
+
   return (
     <footer className="border-t border-slate-200 bg-white pt-12 pb-8 text-slate-600">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -81,7 +98,7 @@ export default function Footer() {
           <div>
             <h4 className="font-bold text-slate-900 text-sm mb-4">Featured Campuses</h4>
             <ul className="space-y-2.5 text-sm">
-              {KERALA_COLLEGES.slice(1, 6).map((c) => (
+              {colleges.slice(0, 5).map((c) => (
                 <li key={c.id}>
                   <Link to={`/products?college=${c.id}`} className="hover:text-sky-600 transition flex items-center gap-1.5">
                     <span>📍</span>

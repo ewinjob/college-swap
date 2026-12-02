@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { KERALA_COLLEGES } from "../../constants/colleges";
+import { getAllCollegesAPI } from "../../services/apiService";
 import { FaPlus, FaSearch, FaGraduationCap, FaSignOutAlt } from "react-icons/fa";
 import { HiMenu, HiX } from "react-icons/hi";
 import { showLoginRequiredAlert, showConfirmAlert, showToast } from "../../utils/alerts";
@@ -8,6 +8,7 @@ import { showLoginRequiredAlert, showConfirmAlert, showToast } from "../../utils
 export default function Navbar({ selectedCollege, onSelectCollege }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [colleges, setColleges] = useState([{ id: 'all', name: 'All Campuses (Kerala)' }]);
   const [, setAuthVersion] = useState(0);
   const navigate = useNavigate();
   useLocation(); // Re-render Navbar on route changes so auth state stays fresh
@@ -25,6 +26,20 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
     const syncAuth = () => setAuthVersion((v) => v + 1);
     window.addEventListener('storage', syncAuth);
     return () => window.removeEventListener('storage', syncAuth);
+  }, []);
+
+  useEffect(() => {
+    const fetchColleges = async () => {
+      try {
+        const res = await getAllCollegesAPI();
+        if (res?.data) {
+          setColleges([{ id: 'all', name: 'All Campuses (Kerala)' }, ...res.data]);
+        }
+      } catch (err) {
+        console.error('Failed to load colleges:', err);
+      }
+    };
+    fetchColleges();
   }, []);
 
   const handleSearch = (e) => {
@@ -94,7 +109,7 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
                 }}
                 className="appearance-none rounded-full border border-sky-200 bg-sky-50/70 py-1.5 pl-3.5 pr-8 text-xs font-bold text-sky-900 shadow-xs outline-none hover:bg-sky-100/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition cursor-pointer"
               >
-                {KERALA_COLLEGES.map((c) => (
+                {colleges.map((c) => (
                   <option key={c.id} value={c.id}>
                     📍 {c.name}
                   </option>
@@ -221,7 +236,7 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
               }}
               className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm font-medium text-slate-800"
             >
-              {KERALA_COLLEGES.map((c) => (
+              {colleges.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>

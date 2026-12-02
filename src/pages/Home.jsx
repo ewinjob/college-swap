@@ -12,8 +12,7 @@ import {
   FaPlus
 } from 'react-icons/fa';
 import ProductCard from '../components/cards/ProductCard';
-import { KERALA_COLLEGES } from '../constants/colleges';
-import { getAllProductsAPI } from '../services/apiService';
+import { getAllProductsAPI, getAllCollegesAPI } from '../services/apiService';
 import { showLoginRequiredAlert } from '../utils/alerts';
 
 const CATEGORIES = [
@@ -32,24 +31,31 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTabCollege, setActiveTabCollege] = useState('all');
   const [products, setProducts] = useState([]);
+  const [colleges, setColleges] = useState([{ id: 'all', name: 'All Campuses (Kerala)' }]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchData = async () => {
       setLoadingProducts(true);
       try {
-        const res = await getAllProductsAPI();
-        if (res && res.data) {
-          setProducts(res.data);
+        const [prodRes, colRes] = await Promise.all([
+          getAllProductsAPI(),
+          getAllCollegesAPI()
+        ]);
+        if (prodRes && prodRes.data) {
+          setProducts(prodRes.data);
+        }
+        if (colRes && colRes.data) {
+          setColleges([{ id: 'all', name: 'All Campuses (Kerala)' }, ...colRes.data]);
         }
       } catch (err) {
-        console.error('Failed to load products from backend:', err);
+        console.error('Failed to load data from backend:', err);
       } finally {
         setLoadingProducts(false);
       }
     };
-    fetchProducts();
+    fetchData();
   }, []);
 
   const handleSearchSubmit = (e) => {
@@ -127,7 +133,7 @@ export default function Home() {
                     onChange={(e) => setSelectedCollege(e.target.value)}
                     className="w-full h-full bg-transparent text-xs font-bold text-slate-700 py-2 px-3 outline-none cursor-pointer"
                   >
-                    {KERALA_COLLEGES.map(c => (
+                    {colleges.map(c => (
                       <option key={c.id} value={c.id}>📍 {c.name}</option>
                     ))}
                   </select>
@@ -180,6 +186,7 @@ export default function Home() {
                 {/* Main Card (Mini Drafter) */}
                 <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl shadow-sky-500/10">
                   <div className="relative h-48 w-full overflow-hidden rounded-2xl bg-slate-100 mb-4">
+                  <Link to={'/products'}>
                     <img 
                       src="https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=600&q=80" 
                       alt="Omega Mini Drafter"
@@ -191,6 +198,7 @@ export default function Home() {
                     <span className="absolute top-3 right-3 rounded-full bg-sky-500 px-2.5 py-0.5 text-[11px] font-bold text-white">
                       Like New
                     </span>
+                  </Link>
                   </div>
 
                   <div className="space-y-1.5">

@@ -13,7 +13,6 @@ import {
   FaSignOutAlt,
   FaShieldAlt
 } from 'react-icons/fa';
-import { KERALA_COLLEGES } from '../constants/colleges';
 import { formatCurrency } from '../utils/formatCurrency';
 import { getWhatsAppLink } from '../utils/contactSeller';
 import {
@@ -21,6 +20,7 @@ import {
   updateProfileAPI,
   getUserProductsAPI,
   getAllProductsAPI,
+  getAllCollegesAPI,
   updateProductStatusAPI,
   deleteProductAPI
 } from '../services/apiService';
@@ -57,6 +57,21 @@ export default function Profile() {
   const [editForm, setEditForm] = useState({ ...user });
   const [myListings, setMyListings] = useState([]);
   const [savedItems, setSavedItems] = useState([]);
+  const [colleges, setColleges] = useState([]);
+
+  useEffect(() => {
+    const fetchColleges = async () => {
+      try {
+        const res = await getAllCollegesAPI();
+        if (res?.data) {
+          setColleges(res.data);
+        }
+      } catch (err) {
+        console.error('Failed to load colleges:', err);
+      }
+    };
+    fetchColleges();
+  }, []);
 
   // Fetch verified profile, user's own listings, and saved bookmarks from backend
   useEffect(() => {
@@ -326,7 +341,7 @@ export default function Profile() {
               <select
                 value={editForm.collegeId || 'mec'}
                 onChange={(e) => {
-                  const selected = KERALA_COLLEGES.find(c => c.id === e.target.value);
+                  const selected = colleges.find(c => c.id === e.target.value);
                   setEditForm({
                     ...editForm,
                     collegeId: e.target.value,
@@ -335,7 +350,7 @@ export default function Profile() {
                 }}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs font-semibold outline-none focus:border-sky-500 focus:bg-white"
               >
-                {KERALA_COLLEGES.filter(c => c.id !== 'all').map(c => (
+                {colleges.map(c => (
                   <option key={c.id} value={c.id}>📍 {c.name}</option>
                 ))}
               </select>
