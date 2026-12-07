@@ -19,6 +19,7 @@ import { formatCurrency } from '../utils/formatCurrency';
 import { formatPostedDateTime } from '../utils/formatDate';
 import { showToast, showLoginRequiredAlert } from '../utils/alerts';
 import ProductCard from '../components/cards/ProductCard';
+import { getMediaUrl } from '../utils/mediaUrl';
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -133,7 +134,7 @@ export default function ProductDetails() {
   }
 
   // Fallbacks for richer display if optional keys are omitted
-  const sellerEmail = product.sellerEmail || `${product.sellerName?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'student'}@gmail.com`;
+  const sellerEmail = product.sellerEmail || '';
   const meetupLocation = product.meetupLocation || `${product.college} - Main College Canteen or Central Library steps`;
   const description = product.description || `Original ${product.title} in ${product.condition} condition. Well-maintained and used for campus studies. Ideal for semester coursework, exams, and lab sessions at ${product.college}. Available for direct pickup on campus.`;
   const originalPrice = product.originalPrice || (product.price > 0 ? Math.round(product.price * 1.8) : null);
@@ -151,9 +152,9 @@ export default function ProductDetails() {
           <span>/</span>
           <Link to="/products" className="hover:text-sky-600 font-semibold transition">Listings</Link>
           <span>/</span>
-          <span className="text-slate-400 truncate max-w-[150px] sm:max-w-xs">{product.category}</span>
+          <span className="text-slate-400 truncate max-w-150px sm:max-w-xs">{product.category}</span>
           <span>/</span>
-          <span className="font-bold text-slate-900 truncate max-w-[200px]">{product.title}</span>
+          <span className="font-bold text-slate-900 truncate max-w-200px">{product.title}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -186,9 +187,9 @@ export default function ProductDetails() {
         <div className="lg:col-span-7 space-y-5">
           
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-md shadow-sky-500/5 relative">
-            <div className="relative aspect-[4/3] w-full bg-slate-100">
+            <div className="relative aspect-4/3 w-full bg-slate-100">
               <img
-                src={product.image}
+                src={getMediaUrl(product.image)}
                 alt={product.title}
                 className="h-full w-full object-cover"
               />
@@ -318,14 +319,14 @@ export default function ProductDetails() {
                       <span>Chat with {product.sellerName} on WhatsApp</span>
                     </a>
 
-                    <a
+                    {sellerEmail && <a
                       href={isLoggedIn ? emailUrl : '#'}
                       onClick={handleRequireLogin}
                       className="flex items-center justify-center gap-2 w-full rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-700 text-slate-700 font-bold py-3 px-4 text-xs transition cursor-pointer"
                     >
                       <FaEnvelope className="text-slate-500 text-sm" />
                       <span>Send Email Inquiry</span>
-                    </a>
+                    </a>}
                   </>
                 );
               })()}
@@ -343,7 +344,7 @@ export default function ProductDetails() {
               Student Seller Information
             </h3>
             <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 text-white font-black text-lg flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
+              <div className="h-12 w-12 rounded-full bg-linear-to-tr from-sky-500 to-blue-600 text-white font-black text-lg flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
                 {product.sellerName ? product.sellerName.charAt(0) : 'S'}
               </div>
               <div className="overflow-hidden">

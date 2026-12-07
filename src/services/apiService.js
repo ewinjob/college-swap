@@ -4,11 +4,24 @@ import axiosService from '../api/axiosService';
 // 1. PRODUCT APIs
 // ==========================================
 
+// Upload student demo video (multipart; progress is reported by Axios)
+export const uploadVideoAPI = (formData, onUploadProgress) => axiosService.post(
+  '/api/uploads',
+  formData,
+  { 'Content-Type': 'multipart/form-data' },
+  { timeout: 0, onUploadProgress }
+);
+export const getMyVideosAPI = () => axiosService.get('/api/my-uploads');
+export const getShowcaseVideosAPI = () => axiosService.get('/api/uploads');
+export const deleteVideoAPI = (id) => axiosService.delete(`/api/uploads/${id}`);
+
+
 // Add / Upload a new swap item with photo (Protected by JWT)
 export const addProductAPI = async (reqBody) => {
-  return await axiosService.post('/api/products', reqBody, {
-    'Content-Type': 'application/json'
-  });
+  if (reqBody instanceof FormData) {
+    return axiosService.post('/api/products', reqBody, { 'Content-Type': 'multipart/form-data' }, { timeout: 120000 });
+  }
+  return axiosService.post('/api/products', reqBody, { 'Content-Type': 'application/json' });
 };
 
 // Get all swap items with optional search & college query params (Public)
@@ -91,3 +104,14 @@ export const addCollegeAPI = async (reqBody) => {
 export const getAllUsersAPI = async () => {
   return await axiosService.get('/api/users');
 };
+export const adminLoginAPI = (body) => axiosService.post('/api/admin/login', body, { 'Content-Type': 'application/json' });
+export const getAdminSessionAPI = () => axiosService.get('/api/admin/session');
+
+// ==========================================
+// 3. STUDENT PROJECT SHOWCASE
+// ==========================================
+export const getProjectsAPI = async (params = {}) => axiosService.get('/api/projects', params);
+export const getMyProjectsAPI = async () => axiosService.get('/api/my-projects');
+export const createProjectAPI = async (body) => axiosService.post('/api/projects', body);
+export const updateProjectAPI = async (id, body) => axiosService.put(`/api/projects/${id}`, body);
+export const deleteProjectAPI = async (id) => axiosService.delete(`/api/projects/${id}`);

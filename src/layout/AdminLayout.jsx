@@ -1,4 +1,4 @@
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { 
   FaGhost, 
   FaBoxOpen, 
@@ -6,12 +6,13 @@ import {
   FaExclamationTriangle, 
   FaChartPie, 
   FaArrowLeft,
-  FaPlus,
-  FaShieldAlt
+  FaShieldAlt,
+  FaSignOutAlt
 } from 'react-icons/fa';
 
 export default function AdminLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
   const isGhost = location.pathname.startsWith('/ghost');
   const basePath = isGhost ? '/ghost' : '/admin';
 
@@ -90,13 +91,14 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Link
-              to="/add-product"
-              className="flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition"
+            <button
+              type="button"
+              onClick={() => { sessionStorage.removeItem('token'); navigate('/'); }}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-700 px-3.5 py-1.5 text-xs font-bold text-slate-300 transition hover:border-sky-500 hover:text-white"
             >
-              <FaPlus className="text-[10px]" />
-              <span>Upload Swap Item</span>
-            </Link>
+              <FaSignOutAlt className="text-[10px]" />
+              <span>Sign out</span>
+            </button>
             <div className="h-8 w-8 rounded-full bg-sky-950 border border-sky-500 text-sky-200 text-xs font-bold flex items-center justify-center">
               {isGhost ? '👻' : '🛡️'}
             </div>

@@ -11,9 +11,10 @@ export default function ProtectedRoute({ children }) {
   useEffect(() => {
     if (!token) {
       // Trigger pretty alert automatically if visited unauthenticated
-      showLoginRequiredAlert(navigate);
+      const actionText = location.pathname === '/upload-video' ? 'upload a student project video' : undefined;
+      showLoginRequiredAlert(navigate, location.pathname, actionText);
     }
-  }, [token, navigate]);
+  }, [token, navigate, location.pathname]);
 
   if (!token) {
     return (

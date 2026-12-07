@@ -34,7 +34,7 @@ export default function Footer() {
                 <FaGraduationCap className="text-lg" />
               </span>
                <div className="font-bold text-xl tracking-tight text-slate-900 leading-none">
-               Campus<span className="text-sky-500">Swap</span>
+               College<span className="text-sky-500">Swap</span>
              </div>
             </Link>
             <p className="text-sm text-slate-500 leading-relaxed">
@@ -127,7 +127,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between pt-6 text-xs text-slate-400 gap-3">
-          <p>© {new Date().getFullYear()} camswapus Kerala. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} CollegeSwap Kerala. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link 
               to="/admin" 

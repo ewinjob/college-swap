@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
-import axios from 'axios';
 import {
   FaGraduationCap, FaCheckCircle, FaLock, FaEnvelope,
   FaUser, FaPhone, FaExclamationCircle
@@ -190,21 +189,9 @@ export default function Auth() {
     onSuccess: async (tokenResponse) => {
       setServerMsg('');
       try {
-        // Step 1: Fetch real Google profile with the access token
-        const profileRes = await axios.get(
-          'https://www.googleapis.com/oauth2/v1/userinfo',
-          { headers: { Authorization: `Bearer ${tokenResponse.access_token}` } }
-        );
-
-        const { name, email, picture } = profileRes.data;
-
-        // Step 2: Send to backend — creates user in MongoDB if new, or logs in
+        // The backend verifies this Google access token before it creates a session.
         const res = await googleLoginAPI({
-          name,
-          email,
-          avatar:    picture,
-          college:   '',
-          collegeId: ''
+          accessToken: tokenResponse.access_token
         });
 
         const { user, token, isNewUser } = res.data;
@@ -259,7 +246,7 @@ export default function Auth() {
             <FaGraduationCap className="text-2xl" />
           </div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-            {isLogin ? 'Welcome Back, Student!' : 'Join CampusSwap Kerala'}
+            {isLogin ? 'Welcome Back, Student!' : 'Join CollegeSwap Kerala'}
           </h2>
           <p className="text-xs text-slate-500">
             {isLogin
@@ -506,7 +493,7 @@ export default function Auth() {
                 <span>{isLogin ? 'Signing In...' : 'Creating Account...'}</span>
               </>
             ) : (
-              <span>{isLogin ? 'Sign In to CampusSwap' : 'Create Free Student Account'}</span>
+              <span>{isLogin ? 'Sign In to CollegeSwap' : 'Create Free Student Account'}</span>
             )}
           </button>
         </form>

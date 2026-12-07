@@ -16,12 +16,12 @@ import { getAllProductsAPI, getAllCollegesAPI } from '../services/apiService';
 import { showLoginRequiredAlert } from '../utils/alerts';
 
 const CATEGORIES = [
-  { id: 'drawing-tools', label: 'Mini Drafter & Tools', count: '140+ items', icon: FaDraftingCompass, color: 'from-sky-500 to-blue-600' },
-  { id: 'calculators', label: 'fx-991EX Calculators', count: '95+ items', icon: FaCalculator, color: 'from-blue-600 to-indigo-600' },
-  { id: 'books', label: 'KTU Textbooks & Notes', count: '320+ items', icon: FaBook, color: 'from-cyan-500 to-sky-600' },
-  { id: 'lab-uniform', label: 'Lab Coats & Aprons', count: '80+ items', icon: FaTshirt, color: 'from-sky-600 to-indigo-500' },
-  { id: 'hostel', label: 'Hostel Gear & Lamps', count: '210+ items', icon: FaBed, color: 'from-amber-500 to-orange-500' },
-  { id: 'bicycles', label: 'Bicycles & Rides', count: '45+ items', icon: FaBicycle, color: 'from-teal-500 to-emerald-600' },
+  { id: 'drawing-tools', label: 'Mini Drafter & Tools', icon: FaDraftingCompass, color: 'from-sky-500 to-blue-600' },
+  { id: 'calculators', label: 'fx-991EX Calculators', icon: FaCalculator, color: 'from-blue-600 to-indigo-600' },
+  { id: 'books', label: 'KTU Textbooks & Notes', icon: FaBook, color: 'from-cyan-500 to-sky-600' },
+  { id: 'lab-uniform', label: 'Lab Coats & Aprons', icon: FaTshirt, color: 'from-sky-600 to-indigo-500' },
+  { id: 'hostel', label: 'Hostel Gear & Lamps', icon: FaBed, color: 'from-amber-500 to-orange-500' },
+  { id: 'bicycles', label: 'Bicycles & Rides', icon: FaBicycle, color: 'from-teal-500 to-emerald-600' },
 ];
 
 export default function Home() {
@@ -81,12 +81,7 @@ export default function Home() {
 
   const topCollegeTabs = [
     { id: 'all', name: 'All Kerala' },
-    { id: 'cet', name: 'CET Trivandrum' },
-    { id: 'mec', name: 'MEC Kochi' },
-    { id: 'tkm', name: 'TKM Kollam' },
-    { id: 'gect', name: 'GEC Thrissur' },
-    { id: 'nitc', name: 'NIT Calicut' },
-    { id: 'cusat', name: 'CUSAT' }
+    ...colleges.filter((college) => college.id !== 'all').slice(0, 6).map((college) => ({ id: college.id, name: college.name.split(/[,(]/)[0].trim() }))
   ];
 
   return (
@@ -108,12 +103,12 @@ export default function Home() {
               {/* Eyebrow Badge */}
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white px-3.5 py-1.5 text-xs font-bold text-sky-900 shadow-xs">
                 <span className="flex h-2 w-2 rounded-full bg-sky-500 animate-pulse" />
-                <span>🌴 Kerala&apos;s Campus Marketplace • 50+ Engineering & Arts Colleges</span>
+                <span>Kerala’s student marketplace</span>
               </div>
 
               {/* Headline */}
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.12]">
-                Buy, Sell & Swap College Gear on <span className="text-transparent bg-clip-text bg-linear-to-r from-sky-500 via-sky-600 to-blue-600">Your Campus.</span>
+              <h1 className="text-4xl font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+                College essentials, shared <span className="bg-linear-to-r from-sky-500 via-blue-600 to-indigo-600 bg-clip-text text-transparent">on your campus.</span>
               </h1>
 
               {/* Subtitle */}
@@ -179,73 +174,13 @@ export default function Home() {
 
             </div>
 
-            {/* Right Showcase: Floating Visual Student Swap Preview */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-sm sm:max-w-md">
-                
-                {/* Main Card (Mini Drafter) */}
-                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl shadow-sky-500/10">
-                  <div className="relative h-48 w-full overflow-hidden rounded-2xl bg-slate-100 mb-4">
-                  <Link to={'/products'}>
-                    <img 
-                      src="https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=600&q=80" 
-                      alt="Omega Mini Drafter"
-                      className="h-full w-full object-cover" 
-                    />
-                    <span className="absolute top-3 left-3 rounded-full bg-slate-900/85 px-3 py-1 text-xs font-bold text-white shadow-sm">
-                      ₹380 <span className="line-through text-slate-400 font-normal ml-1">₹850</span>
-                    </span>
-                    <span className="absolute top-3 right-3 rounded-full bg-sky-500 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                      Like New
-                    </span>
-                  </Link>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600">
-                      Engineering Graphics
-                    </span>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      Omega Mini Drafter + Board Clips
-                    </h3>
-                    <p className="text-xs text-slate-500 flex items-center gap-1">
-                      <span>📍</span> Model Engineering College (MEC), Kochi
-                    </p>
-                  </div>
-
-                  {/* Student Seller + Direct WhatsApp Connect Demo */}
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="h-8 w-8 rounded-full bg-sky-100 text-sky-800 font-bold text-xs flex items-center justify-center">
-                        A
-                      </div>
-                      <div className="text-left">
-                        <p className="text-xs font-bold text-slate-800 leading-none">Arjun S.</p>
-                        <p className="text-[10px] text-slate-400">Mech, S5 • Verified Student</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 text-xs font-bold shadow-sm shadow-emerald-500/30">
-                      <FaWhatsapp className="text-sm" />
-                      <span>Chat on WhatsApp</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Floating Junior-Senior Dialogue Pill */}
-                <div className="absolute -bottom-6 -left-4 sm:-left-8 rounded-2xl bg-slate-900 p-3.5 text-white shadow-xl flex items-center gap-3 border border-slate-800 max-w-[260px]">
-                  <div className="h-9 w-9 rounded-full bg-sky-500 flex items-center justify-center font-bold text-white shrink-0">
-                    🤝
-                  </div>
-                  <div className="text-left text-xs">
-                    <p className="font-bold text-sky-400">Meet at College Canteen</p>
-                    <p className="text-slate-300 text-[11px]">Inspect first, pay via UPI!</p>
-                  </div>
-                </div>
-
+            {/* Live marketplace content, kept in sync with the listings and showcase data. */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="mx-auto max-w-sm">
+                {products.length > 0 ? <ProductCard product={products[0]} /> : <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-lg shadow-sky-500/10"><div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-2xl text-sky-600"><FaBook /></div><h2 className="mt-4 text-lg font-black text-slate-900">Your campus marketplace</h2><p className="mt-2 text-sm leading-relaxed text-slate-500">Find useful gear from students at your college.</p><Link to="/products" className="mt-5 inline-flex rounded-full bg-sky-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-700">Explore listings</Link></div>}
               </div>
+              <Link to="/studentcase" className="mx-auto flex max-w-sm items-center justify-between gap-4 rounded-2xl border border-sky-100 bg-white/90 p-4 shadow-sm transition hover:border-sky-300 hover:shadow-md"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 font-black text-indigo-600">CS</span><span className="min-w-0 flex-1"><span className="block text-xs font-black text-slate-900">Student projects &amp; demo videos</span><span className="mt-1 block text-[11px] text-slate-500">See what campus builders are making</span></span><span className="text-sky-600">→</span></Link>
             </div>
-
           </div>
         </div>
       </section>
@@ -286,7 +221,7 @@ export default function Home() {
                   {cat.label}
                 </h3>
                 <span className="text-[11px] font-medium text-slate-400 mt-1">
-                  {cat.count}
+                  {products.filter((product) => product.categoryId === cat.id).length} listings
                 </span>
               </Link>
             );
@@ -372,14 +307,14 @@ export default function Home() {
               Simple & Student-Friendly
             </span>
             <h2 className="text-3xl font-extrabold mt-2">
-              How CampusSwap Works
+              How CollegeSwap Works
             </h2>
             <p className="text-slate-400 text-sm mt-2">
               No middleman, no delivery delays, zero commission.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid my-3 grid-cols-1 md:grid-cols-3 gap-8">
             
             <div className="rounded-2xl border border-slate-800 bg-slate-800/50 p-6 space-y-3">
               <div className="h-10 w-10 rounded-xl bg-sky-500/20 text-sky-400 font-black text-lg flex items-center justify-center">
@@ -412,6 +347,45 @@ export default function Home() {
             </div>
 
           </div>
+          <hr className='text-black rounded-2xl bg-black h-2'/>
+           <aside class="my-3">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+    
+    <div class="group rounded-2xl border border-slate-700 bg-transparent p-6 space-y-3 transition hover:border-sky-500">
+      <div class="h-10 w-10 rounded-xl border border-sky-500/50 text-sky-400 font-black text-lg flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      </div>
+      <h3 class="font-bold text-lg text-white">Upload Your Project Video</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Record a short demo of your project, 1 to 3 minutes is enough. Show the main screens and what it does, then select the video from your phone or computer.
+      </p>
+    </div>
+
+    
+    <div class="group rounded-2xl border border-slate-700 bg-transparent p-6 space-y-3 transition hover:border-emerald-500">
+      <div class="h-10 w-10 rounded-xl border border-emerald-500/50 text-emerald-400 font-black text-lg flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+      </div>
+      <h3 class="font-bold text-lg text-white">Add What You Built It With</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Pick the technologies you used, like React, Tailwind or Redux Toolkit. Add your live link and GitHub link so juniors can learn from your work.
+      </p>
+    </div>
+
+    
+    <div class="group rounded-2xl border border-slate-700 bg-transparent p-6 space-y-3 transition hover:border-blue-500">
+      <div class="h-10 w-10 rounded-xl border border-blue-500/50 text-blue-400 font-black text-lg flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+      </div>
+      <h3 class="font-bold text-lg text-white">Post &amp; Get Noticed</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Tap Post My Work and your video appears in the student showcase. Share the page with your classmates, friends and recruiters.
+      </p>
+    </div>
+
+  </div>
+</aside>
         </div>
       </section>
 
@@ -435,7 +409,7 @@ export default function Home() {
                 className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-sky-800 shadow-md hover:bg-sky-50 transition"
               >
                 <FaPlus className="text-xs" />
-                <span>Post an Item in 2 Mins</span>
+                <span>Post it 2 Mins</span>
               </Link>
               <Link
                 to="/products"

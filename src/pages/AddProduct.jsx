@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate,Link } from 'react-router-dom';
 import { validateListing } from '../utils/validators';
 import { addProductAPI, getAllCollegesAPI } from '../services/apiService';
 import { showSuccessAlert, showErrorAlert, showToast, showLoginRequiredAlert } from '../utils/alerts';
@@ -28,6 +28,7 @@ export default function AddProduct() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [imagePreview, setImagePreview] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
   const [uploadMode, setUploadMode] = useState('file'); // 'file' or 'url'
   const [colleges, setColleges] = useState([]);
 
@@ -108,15 +109,22 @@ export default function AddProduct() {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        setErrors(prev => ({ ...prev, image: 'Choose a JPG, PNG, or WebP photo.' }));
+        e.target.value = '';
+        return;
+      }
       if (file.size > 4 * 1024 * 1024) {
-        setErrors(prev => ({ ...prev, image: 'Photo size should be under 4MB for fast uploading.' }));
+        setErrors(prev => ({ ...prev, image: 'Photo size should be 4MB or less.' }));
+        e.target.value = '';
         return;
       }
 
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result);
-        setFormData(prev => ({ ...prev, imageUrl: reader.result }));
+        setImageFile(file);
+        setFormData(prev => ({ ...prev, imageUrl: '' }));
         setErrors(prev => ({ ...prev, image: '' }));
       };
       reader.readAsDataURL(file);
@@ -125,6 +133,7 @@ export default function AddProduct() {
 
   const handleRemovePhoto = () => {
     setImagePreview(null);
+    setImageFile(null);
     setFormData(prev => ({ ...prev, imageUrl: '' }));
   };
 
@@ -140,6 +149,17 @@ export default function AddProduct() {
 
     // 1. Run Validation
     const validationErrors = validateListing(formData);
+    if (uploadMode === 'file' && !imageFile) {
+      validationErrors.image = 'Add a photo of the item before publishing.';
+    }
+    if (uploadMode === 'url') {
+      try {
+        const imageLink = new URL(formData.imageUrl.trim());
+        if (!['http:', 'https:'].includes(imageLink.protocol)) throw new Error('Unsupported image URL');
+      } catch {
+        validationErrors.image = 'Add a valid image link starting with https://.';
+      }
+    }
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       showErrorAlert('Missing Details', 'Please fill in all required fields highlighted in red.');
@@ -156,11 +176,17 @@ export default function AddProduct() {
       price: formData.dealType === 'sell' ? Number(formData.price) : 0,
       isFree: formData.dealType === 'free',
       isSwap: formData.dealType === 'swap',
-      image: formData.imageUrl.trim() || 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=600&q=80'
+      image: uploadMode === 'url' ? formData.imageUrl.trim() : ''
     };
 
     try {
-      const response = await addProductAPI(payload);
+      let requestBody = payload;
+      if (uploadMode === 'file' && imageFile) {
+        requestBody = new FormData();
+        Object.entries(payload).forEach(([key, value]) => requestBody.append(key, value == null ? '' : String(value)));
+        requestBody.append('images', imageFile);
+      }
+      const response = await addProductAPI(requestBody);
       if (response && (response.status === 200 || response.status === 201)) {
         showToast('Item posted successfully!');
         await showSuccessAlert(
@@ -192,9 +218,13 @@ export default function AddProduct() {
       
       {/* Header */}
       <div className="mb-8 text-center space-y-2">
-        <span className="inline-block rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800 border border-sky-200">
-          Kerala Campus Marketplace
-        </span>
+        <Link to={'/upload-video'}>
+<button
+  type="button"
+  className="inline-block mb-5 rounded-full px-3 py-1 text-xs font-bold text-sky-700 border border-sky-300 bg-transparent transition duration-200 hover:bg-sky-600 hover:border-sky-600 hover:text-white hover:shadow-md hover:shadow-sky-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2">
+  OR you can show your WORK ?
+</button>
+        </Link>
         <h1 className="text-3xl font-black text-slate-900">
           List an Item for Sell or Swap
         </h1>
@@ -340,7 +370,7 @@ export default function AddProduct() {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Item Photo (Upload or Paste Link)
+                  Item Photo * (Upload or Paste Link)
                 </label>
                 <div className="flex gap-2 text-[11px] font-bold">
                   <button
@@ -389,7 +419,7 @@ export default function AddProduct() {
                       </span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                         onChange={handleFileChange}
                         className="hidden"
                       />
@@ -411,6 +441,7 @@ export default function AddProduct() {
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none focus:border-sky-500 focus:bg-white"
                 />
               )}
+              <p className="mt-2 text-[11px] text-slate-500">A clear photo helps other students know exactly what they are getting.</p>
             </div>
 
             <div>

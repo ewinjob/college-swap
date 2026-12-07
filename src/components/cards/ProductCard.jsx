@@ -4,6 +4,7 @@ import { getWhatsAppLink } from '../../utils/contactSeller';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { formatPostedDateTime } from '../../utils/formatDate';
 import { showLoginRequiredAlert } from '../../utils/alerts';
+import { getMediaUrl } from '../../utils/mediaUrl';
 
 export default function ProductCard({ product }) {
   const navigate = useNavigate();
@@ -24,6 +25,7 @@ export default function ProductCard({ product }) {
   } = product || {};
 
   const productId = product?._id || product?.id || '1';
+  const imageSource = getMediaUrl(image) || 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=600&q=80';
   const isLoggedIn = Boolean(sessionStorage.getItem('token') || localStorage.getItem('token'));
   const whatsappUrl = getWhatsAppLink(sellerPhone, title, college);
 
@@ -41,7 +43,7 @@ export default function ProductCard({ product }) {
       {/* Image Container */}
       <Link to={`/products/${productId}`} className="relative block aspect-4/3 w-full overflow-hidden bg-slate-100">
         <img
-          src={image || 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=600&q=80'}
+          src={imageSource}
           alt={title}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           loading="lazy"

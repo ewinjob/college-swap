@@ -196,7 +196,7 @@ export default function Profile() {
 
   const handleLogout = async () => {
     const confirmed = await showConfirmAlert({
-      title: 'Log out of CampusSwap?',
+      title: 'Log out of CollegeSwap?',
       text: 'You will need to sign in again to manage your listings.',
       confirmButtonText: 'Yes, Log Out',
       cancelButtonText: 'Stay Logged In',

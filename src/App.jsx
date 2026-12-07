@@ -19,6 +19,10 @@ import Dashboard from './admin/Dashboard';
 import AdminProducts from './admin/Products';
 import AdminUsers from './admin/Users';
 import AdminReports from './admin/Reports';
+import StudentCase from './pages/StudentCase';
+import UploadVideo from './pages/UploadVideo';
+import AdminGuard from './components/common/AdminGuard';
+import AdminLogin from './pages/AdminLogin';
 
 function App() {
   return (
@@ -28,11 +32,20 @@ function App() {
         <Route index element={<Home />} />
         <Route path="products" element={<Products />} />
         <Route path="products/:id" element={<ProductDetails />} />
+        <Route path="studentcase" element={<StudentCase />} />
         <Route 
           path="add-product" 
           element={
             <ProtectedRoute>
               <AddProduct />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="upload-video" 
+          element={
+            <ProtectedRoute>
+              <UploadVideo />
             </ProtectedRoute>
           } 
         />
@@ -48,14 +61,15 @@ function App() {
       </Route>
 
       {/* 👑 Admin Routes - Works on BOTH /admin and /ghost */}
-      <Route path="/admin" element={<AdminLayout />}>
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin" element={<AdminGuard><AdminLayout /></AdminGuard>}>
         <Route index element={<Dashboard />} />
         <Route path="products" element={<AdminProducts />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="reports" element={<AdminReports />} />
       </Route>
 
-      <Route path="/ghost" element={<AdminLayout />}>
+      <Route path="/ghost" element={<AdminGuard><AdminLayout /></AdminGuard>}>
         <Route index element={<Dashboard />} />
         <Route path="products" element={<AdminProducts />} />
         <Route path="users" element={<AdminUsers />} />

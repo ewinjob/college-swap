@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FaTrash, FaSearch, FaPlus } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
+import { FaTrash, FaSearch } from 'react-icons/fa';
 import { getAllProductsAPI, deleteProductAPI } from '../services/apiService';
 import { formatCurrency } from '../utils/formatCurrency';
 import { showConfirmAlert, showToast, showErrorAlert } from '../utils/alerts';
@@ -56,13 +55,7 @@ export default function AdminProducts() {
           <h1 className="text-2xl font-black text-white">Manage Listings</h1>
           <p className="text-xs text-slate-400 mt-1">Review, approve, or remove student marketplace listings.</p>
         </div>
-        <Link
-          to="/add-product"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 px-4 py-2 text-xs font-bold text-white transition shadow-sm w-fit"
-        >
-          <FaPlus className="text-[10px]" />
-          <span>Upload Item as Admin</span>
-        </Link>
+        <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Admin moderation</span>
       </div>
 
       {/* Search Bar */}

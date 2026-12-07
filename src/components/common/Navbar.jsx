@@ -11,9 +11,11 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
   const [colleges, setColleges] = useState([{ id: 'all', name: 'All Campuses (Kerala)' }]);
   const [, setAuthVersion] = useState(0);
   const navigate = useNavigate();
-  useLocation(); // Re-render Navbar on route changes so auth state stays fresh
+  const location = useLocation();
 
   const token = sessionStorage.getItem('token') || localStorage.getItem('token') || null;
+  const routeCollege = new URLSearchParams(location.search).get('college');
+  const activeCollege = location.pathname === '/products' ? routeCollege || 'all' : selectedCollege || 'all';
   let user = null;
   try {
     const savedUser = localStorage.getItem('currentUser');
@@ -44,11 +46,10 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
-    } else {
-      navigate('/products');
-    }
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) params.set('search', searchQuery.trim());
+    if (activeCollege && activeCollege !== 'all') params.set('college', activeCollege);
+    navigate(`/products${params.size ? `?${params.toString()}` : ''}`);
   };
 
   const handlePostClick = (e) => {
@@ -60,7 +61,7 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
 
   const handleLogout = async () => {
     const confirmed = await showConfirmAlert({
-      title: 'Log out of CampusSwap?',
+      title: 'Log out of CollegeSwap?',
       text: 'You will need to sign in again to post or manage your listings.',
       confirmButtonText: 'Yes, Log Out',
       cancelButtonText: 'Stay Logged In',
@@ -84,12 +85,12 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
         {/* Brand Logo */}
         <div className="flex items-center gap-6">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25 group-hover:scale-105 transition duration-200">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-tr from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25 group-hover:scale-105 transition duration-200">
               <FaGraduationCap className="text-xl" />
             </span>
             <div className="flex flex-col">
               <div className="flex items-center gap-1 font-black text-xl tracking-tight text-slate-900 leading-none">
-                Campus<span className="text-sky-500">Swap</span>
+                College<span className="text-sky-500">Swap</span>
               </div>
               <span className="text-[10px] font-bold text-sky-600 tracking-wider uppercase">
                 Kerala 🌴
@@ -101,7 +102,7 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
           <div className="hidden lg:flex items-center">
             <div className="relative">
               <select
-                value={selectedCollege || 'all'}
+                value={activeCollege}
                 onChange={(e) => {
                   const val = e.target.value;
                   onSelectCollege && onSelectCollege(val);
@@ -146,6 +147,12 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
           >
             Explore Items
           </Link>
+          <Link
+            to="/studentcase"
+            className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:text-sky-600 hover:bg-sky-50/60 transition"
+          >
+            Student Projects
+          </Link>
 
           {/* 🌟 Conditional Navigation: IF TOKEN ? SHOW PROFILE WITH GOOGLE PICTURE : SHOW LOGIN */}
           {token ? (
@@ -161,11 +168,11 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
                     className="h-7 w-7 rounded-full object-cover border border-sky-300 shadow-xs"
                   />
                 ) : (
-                  <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 text-white font-black text-xs flex items-center justify-center">
+                  <div className="h-7 w-7 rounded-full bg-linear-to-tr from-sky-500 to-blue-600 text-white font-black text-xs flex items-center justify-center">
                     {user?.name ? user.name.charAt(0) : 'S'}
                   </div>
                 )}
-                <span className="truncate max-w-[110px]">
+                <span className="truncate max-w-110px">
                   {user?.name ? user.name.split(' ')[0] : 'Profile'}
                 </span>
               </Link>
@@ -191,10 +198,10 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
           <Link
             to="/add-product"
             onClick={handlePostClick}
-            className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-sky-500/25 hover:from-sky-600 hover:to-blue-700 hover:shadow-lg transition duration-200"
+            className="flex items-center gap-1.5 rounded-full bg-linear-to-r from-sky-500 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-sky-500/25 hover:from-sky-600 hover:to-blue-700 hover:shadow-lg transition duration-200"
           >
             <FaPlus className="text-xs" />
-            <span>Post an Item</span>
+            <span>Post It</span>
           </Link>
         </div>
 
@@ -229,10 +236,12 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
               Select Your College:
             </label>
             <select
-              value={selectedCollege || 'all'}
+              value={activeCollege}
               onChange={(e) => {
-                onSelectCollege && onSelectCollege(e.target.value);
+                const value = e.target.value;
+                onSelectCollege && onSelectCollege(value);
                 setMobileMenuOpen(false);
+                navigate(value === 'all' ? '/products' : `/products?college=${encodeURIComponent(value)}`);
               }}
               className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm font-medium text-slate-800"
             >
@@ -251,6 +260,13 @@ export default function Navbar({ selectedCollege, onSelectCollege }) {
               className="rounded-lg border border-slate-200 py-2.5 text-center text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               Browse All
+            </Link>
+            <Link
+              to="/studentcase"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-lg border border-sky-200 bg-sky-50 py-2.5 text-center text-xs font-semibold text-sky-800 hover:bg-sky-100"
+            >
+              Student Projects
             </Link>
 
             {/* Mobile: IF TOKEN ? SHOW PROFILE : SHOW SIGN IN */}
