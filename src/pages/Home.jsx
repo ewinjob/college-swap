@@ -9,7 +9,10 @@ import {
   FaTshirt, 
   FaBed, 
   FaBicycle,
-  FaPlus
+  FaPlus,
+  FaCloudUploadAlt,
+  FaCode,
+  FaCheck
 } from 'react-icons/fa';
 import ProductCard from '../components/cards/ProductCard';
 import { getAllProductsAPI, getAllCollegesAPI } from '../services/apiService';
@@ -20,8 +23,26 @@ const CATEGORIES = [
   { id: 'calculators', label: 'fx-991EX Calculators', icon: FaCalculator, color: 'from-blue-600 to-indigo-600' },
   { id: 'books', label: 'KTU Textbooks & Notes', icon: FaBook, color: 'from-cyan-500 to-sky-600' },
   { id: 'lab-uniform', label: 'Lab Coats & Aprons', icon: FaTshirt, color: 'from-sky-600 to-indigo-500' },
-  { id: 'hostel', label: 'Hostel Gear & Lamps', icon: FaBed, color: 'from-amber-500 to-orange-500' },
+  { id: 'hostel', label: 'Hostel Gear & Lamps', icon: FaBed, color: 'from-indigo-500 to-indigo-600' },
   { id: 'bicycles', label: 'Bicycles & Rides', icon: FaBicycle, color: 'from-teal-500 to-emerald-600' },
+];
+
+const PROJECT_STEPS = [
+  {
+    title: 'Show your project',
+    description: 'Record a short walkthrough that shows the idea working. A phone recording is enough to get started.',
+    icon: FaCloudUploadAlt,
+  },
+  {
+    title: 'Add the useful details',
+    description: 'Name the tools you used and include a live demo or source code link if you have one.',
+    icon: FaCode,
+  },
+  {
+    title: 'Share it with campus',
+    description: 'Publish it to the student showcase so classmates can find your work and reach out.',
+    icon: FaCheck,
+  },
 ];
 
 export default function Home() {
@@ -108,7 +129,7 @@ export default function Home() {
 
               {/* Headline */}
               <h1 className="text-4xl font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-                College essentials, shared <span className="bg-linear-to-r from-sky-500 via-blue-600 to-indigo-600 bg-clip-text text-transparent">on your campus.</span>
+                College essentials, shared <span className="brand-highlight">on your campus.</span>
               </h1>
 
               {/* Subtitle */}
@@ -300,10 +321,10 @@ export default function Home() {
       </section>
 
       {/* 4. HOW IT WORKS */}
-      <section className="bg-slate-900 text-white py-16">
+      <section className="bg-slate-900 py-16 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-300">
               Simple & Student-Friendly
             </span>
             <h2 className="text-3xl font-extrabold mt-2">
@@ -347,45 +368,24 @@ export default function Home() {
             </div>
 
           </div>
-          <hr className='text-black rounded-2xl bg-black h-2'/>
-           <aside class="my-3">
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-
-    
-    <div class="group rounded-2xl border border-slate-700 bg-transparent p-6 space-y-3 transition hover:border-sky-500">
-      <div class="h-10 w-10 rounded-xl border border-sky-500/50 text-sky-400 font-black text-lg flex items-center justify-center">
-        <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-      </div>
-      <h3 class="font-bold text-lg text-white">Upload Your Project Video</h3>
-      <p class="text-slate-400 text-sm leading-relaxed">
-        Record a short demo of your project, 1 to 3 minutes is enough. Show the main screens and what it does, then select the video from your phone or computer.
-      </p>
-    </div>
-
-    
-    <div class="group rounded-2xl border border-slate-700 bg-transparent p-6 space-y-3 transition hover:border-emerald-500">
-      <div class="h-10 w-10 rounded-xl border border-emerald-500/50 text-emerald-400 font-black text-lg flex items-center justify-center">
-        <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
-      </div>
-      <h3 class="font-bold text-lg text-white">Add What You Built It With</h3>
-      <p class="text-slate-400 text-sm leading-relaxed">
-        Pick the technologies you used, like React, Tailwind or Redux Toolkit. Add your live link and GitHub link so juniors can learn from your work.
-      </p>
-    </div>
-
-    
-    <div class="group rounded-2xl border border-slate-700 bg-transparent p-6 space-y-3 transition hover:border-blue-500">
-      <div class="h-10 w-10 rounded-xl border border-blue-500/50 text-blue-400 font-black text-lg flex items-center justify-center">
-        <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
-      </div>
-      <h3 class="font-bold text-lg text-white">Post &amp; Get Noticed</h3>
-      <p class="text-slate-400 text-sm leading-relaxed">
-        Tap Post My Work and your video appears in the student showcase. Share the page with your classmates, friends and recruiters.
-      </p>
-    </div>
-
-  </div>
-</aside>
+          <div className="my-10 border-t border-slate-700" />
+          <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">For student builders</p>
+              <h3 className="mt-1 text-2xl font-bold text-white">Put your project on the board.</h3>
+            </div>
+            <Link to="/studentcase" className="text-sm font-bold text-indigo-200 transition hover:text-white">Explore student work →</Link>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {PROJECT_STEPS.map(({ title, description, icon: Icon }, index) => (
+              <article key={title} className="rounded-2xl border border-slate-700 bg-slate-800/40 p-5 transition hover:border-indigo-300/50 hover:bg-slate-800/70">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-300/10 text-lg text-indigo-200"><Icon /></div>
+                <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-slate-400">Step 0{index + 1}</p>
+                <h4 className="mt-1 text-lg font-bold text-white">{title}</h4>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">{description}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
